@@ -15,6 +15,8 @@ const CASSETTE_SPECS = {
 };
 const ENCLOSURE_SPECS = {
   dimensionsMm: '165x105x56',
+  wallThicknessMm: '2.5',
+  oledTiltDeg: '20',
   label: 'RESEARCH PROTOTYPE - NOT FOR CLINICAL USE'
 };
 
@@ -34,7 +36,7 @@ const defaultMeasurements = [
   { time: '14 Nov 10:20', patientId: 'HST-2026-042', lot: CASSETTE_LOT, crp: 1.8, ldr: 4046, risk: 'INTERMEDIATE' }
 ];
 
-let measurements = JSON.parse(localStorage.getItem('immunotwin_logs_v2_en')) || [...defaultMeasurements];
+let measurements = JSON.parse(localStorage.getItem('immunotwin_logs_v3_en')) || [...defaultMeasurements];
 
 document.addEventListener('DOMContentLoaded', () => {
   setPersona('tester');
@@ -43,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderHistoryTable();
   updateTopSummary();
   logSerial(
-    `Initialized ImmunoTwin (${ENCLOSURE_SPECS.label}; Lot ${CASSETTE_LOT}, cartridge ${CASSETTE_SPECS.dimensionsMm} mm, housing ${ENCLOSURE_SPECS.dimensionsMm} mm).`
+    `Initialized ImmunoTwin (${ENCLOSURE_SPECS.label}; Lot ${CASSETTE_LOT}, cassette ${CASSETTE_SPECS.dimensionsMm} mm, port ${CASSETTE_SPECS.samplePortMm} mm / ${CASSETTE_SPECS.sampleVolumeUl} uL, housing ${ENCLOSURE_SPECS.dimensionsMm} mm).`
   );
 });
 
@@ -110,9 +112,9 @@ function startMeasurement() {
     progressTimer.textContent = `${remainingSec} s`;
 
     if (percent < 40) {
-      progressText.textContent = 'Calibrating optical chamber & LED reference...';
+      progressText.textContent = 'Checking cassette seating & LED reference...';
     } else if (percent < 85) {
-      progressText.textContent = 'Measuring latex agglutination turbidity...';
+      progressText.textContent = 'Measuring latex agglutination turbidity in optical window...';
     } else {
       progressText.textContent = 'Computing CRP concentration & risk tier...';
     }
@@ -230,8 +232,9 @@ function updateCRPData(crpValue, rawLux = '-') {
     timestamp: nowStr,
     sessionId: patientId,
     cassetteLot: CASSETTE_LOT,
-    cartridgeMm: CASSETTE_SPECS.dimensionsMm,
+    cassetteMm: CASSETTE_SPECS.dimensionsMm,
     sampleVolumeUl: CASSETTE_SPECS.sampleVolumeUl,
+    housingMm: ENCLOSURE_SPECS.dimensionsMm,
     ldrRawValue: rawLux,
     crpValue: parseFloat(formattedCRP),
     risk: info.tier
@@ -250,7 +253,7 @@ function updateCRPData(crpValue, rawLux = '-') {
     risk: info.tier
   });
 
-  localStorage.setItem('immunotwin_logs_v2_en', JSON.stringify(measurements));
+  localStorage.setItem('immunotwin_logs_v3_en', JSON.stringify(measurements));
   renderHistoryTable();
   updateChart();
   updateTopSummary(batteryLevel <= 15 ? 'Low Battery Warning' : 'Cassette Seated - Ready');
@@ -322,7 +325,7 @@ function simulateFault(type) {
     resultCard.classList.add('state-danger');
     bannerEl.className = 'status-banner danger';
     bannerEl.textContent = 'DEVICE FAULT: OPTICAL SENSOR READ FAILURE (ERR-04)';
-    noteEl.textContent = 'Verify cartridge seating in the light-tight chamber and optical sensor wiring, then reset.';
+    noteEl.textContent = 'Verify cassette seating in the light-tight chamber and optical sensor wiring, then reset.';
     updateTopSummary('Sensor Fault (ERR-04)');
     logSerial('[CRIT] LDR optical signal lost on GPIO 34. Check chamber and wiring.');
   } else {
@@ -436,7 +439,7 @@ function renderHistoryTable() {
 
 function resetHistory() {
   measurements = [...defaultMeasurements];
-  localStorage.setItem('immunotwin_logs_v2_en', JSON.stringify(measurements));
+  localStorage.setItem('immunotwin_logs_v3_en', JSON.stringify(measurements));
   renderHistoryTable();
   updateChart();
   updateTopSummary();
