@@ -88,30 +88,34 @@
         </div>
 
         <p id="clinical-note" class="clinical-note">
-          Insert cartridge (Lot CRP-OPT-09, 35&times;12&times;1.5–2 mm, 15–20 &mu;L sample port) and press Start Measurement.
+          Insert test cassette (Lot CRP-OPT-09, 15–20 &mu;L sample port) into the slot and press Start Measurement.
         </p>
 
-        <!-- Clinician & Test Team Telemetry / Cassette & Enclosure Metadata -->
+        <!-- Clinician & Test Team Telemetry / Kit & Housing Specifications -->
         <ul class="metric-list only-doctor-tester">
           <li>
             <span>Session / Subject ID:</span>
             <input type="text" id="patient-id" value="HST-2026-042" class="inline-input">
           </li>
           <li>
-            <span>Cassette Lot &amp; Cartridge:</span>
-            <strong>CRP-OPT-09 &bull; 35&times;12&times;1.5–2 mm (15–20 &mu;L)</strong>
+            <span>Test Cassette Kit (Lot CRP-OPT-09):</span>
+            <strong>35&times;12&times;1.5–2 mm &bull; Port 3–5 mm (15–20 &mu;L) &bull; Notch 1–2 mm</strong>
           </li>
           <li>
-            <span>Microfluidic &amp; Optical Specs:</span>
+            <span>Microfluidic &amp; Optical Window:</span>
             <strong>Membrane 0.3–0.4 mm &bull; Ch 0.5–1.5&times;0.5–1 mm &bull; Win 3–5&times;6–8 mm</strong>
+          </li>
+          <li>
+            <span>3D Housing (Fusion 360):</span>
+            <strong>165&times;105&times;56 mm &bull; 2.5 mm wall &bull; 20&deg; OLED tilt</strong>
           </li>
           <li>
             <span>Raw Optical Reading (LDR):</span>
             <strong id="raw-lux">-</strong>
           </li>
           <li>
-            <span>Housing &amp; Cycle Timing:</span>
-            <strong>165&times;105&times;56 mm &bull; 1.5 s assay / &le;2.0 s UI</strong>
+            <span>Assay / UI Response Timing:</span>
+            <strong>1.5 s assay / &le;2.0 s UI update</strong>
           </li>
         </ul>
       </div>
