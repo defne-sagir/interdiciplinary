@@ -1,75 +1,75 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ImmunoTwin | Point-of-Care CRP Dijital İkizi</title>
+  <title>ImmunoTwin | Point-of-Care CRP Digital Twin</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body data-persona="tester">
-  <!-- 1. ÜST MENÜ & KULLANICI PROFİLİ SEKMELERİ -->
+  <!-- 1. TOP BAR & PERSONA SWITCHER -->
   <header class="topbar">
     <div class="brand">
       <div class="logo-dot"></div>
       <div>
         <h1>ImmunoTwin</h1>
-        <span>Mikroakışkan POC CRP Biyosensör Dijital İkizi</span>
+        <span>Microfluidic POC CRP Biosensor Digital Twin &bull; RESEARCH PROTOTYPE - NOT FOR CLINICAL USE</span>
       </div>
     </div>
 
-    <nav class="persona-nav">
-      <button class="persona-btn" data-persona="patient" onclick="setPersona('patient')">Hasta / Ev</button>
-      <button class="persona-btn" data-persona="doctor" onclick="setPersona('doctor')">Doktor / Klinik</button>
-      <button class="persona-btn active" data-persona="tester" onclick="setPersona('tester')">Test Ekibi (Simülatör)</button>
+    <nav class="persona-nav" aria-label="User Persona Switcher">
+      <button class="persona-btn" data-persona="patient" onclick="setPersona('patient')">Patient / Home</button>
+      <button class="persona-btn" data-persona="doctor" onclick="setPersona('doctor')">Clinician / Lab</button>
+      <button class="persona-btn active" data-persona="tester" onclick="setPersona('tester')">Test Team (Simulator)</button>
     </nav>
 
     <div class="device-status">
-      <span id="connection-badge" class="badge online">ESP32 Simülasyon: Hazır</span>
-      <span id="battery-indicator" class="meta-pill">Pil: %92</span>
+      <span id="connection-badge" class="badge online">ESP32 Simulation: Ready</span>
+      <span id="battery-indicator" class="meta-pill">Battery: 92%</span>
       <span id="clock">--:--:--</span>
     </div>
   </header>
 
   <main class="container">
-    <!-- ÜST ÖZET DEĞERLER ŞERİDİ -->
+    <!-- TOP SUMMARY STRIP -->
     <section class="summary-strip">
       <div class="summary-item">
-        <span>Son CRP Ölçümü</span>
-        <strong id="summary-last-crp">2.9 mg/L</strong>
+        <span>Latest CRP Reading</span>
+        <strong id="summary-last-crp">1.8 mg/L</strong>
       </div>
       <div class="summary-item">
-        <span>Risk Durumu</span>
-        <strong id="summary-risk-badge" style="color:#16a34a;">NORMAL</strong>
+        <span>Risk Tier</span>
+        <strong id="summary-risk-badge" style="color:#d97706;">INTERMEDIATE</strong>
       </div>
       <div class="summary-item">
-        <span>Cihaz Durumu</span>
-        <strong id="summary-device-state">Kaset Takılı - Hazır</strong>
+        <span>Device State</span>
+        <strong id="summary-device-state">Cassette Seated - Ready</strong>
       </div>
       <div class="summary-item">
-        <span>Toplam Kayıt</span>
-        <strong id="summary-total-tests">5 Kayıt</strong>
+        <span>Total Logged Tests</span>
+        <strong id="summary-total-tests">5 Records</strong>
       </div>
     </section>
 
-    <!-- 2. ORTA BÖLÜM: ÖLÇÜM EKRANI + MERKEZDE WOKWI SİMÜLASYONU -->
+    <!-- 2. CENTER WORKSPACE: MEASUREMENT CARD & WOKWI HARDWARE SIMULATION -->
     <section class="center-workspace">
-      <!-- SOL / MERKEZ: UI-01 ÖLÇÜM BAŞLATMA & UI-02 SONUÇ KARTI -->
+      <!-- UI-01 MEASUREMENT TRIGGER & UI-02 RESULT CARD -->
       <div class="card result-card" id="result-card">
         <div class="card-header">
-          <h3>CRP Ölçüm & Sonuç Ekranı</h3>
-          <span class="unit">Kritik Eşik: &ge; 5.0 mg/L</span>
+          <h3>CRP Measurement &amp; Result Screen</h3>
+          <span class="unit">Tiers: &lt;1.0 | 1.0–3.0 | &gt;3.0 | &gt;10.0 | &gt;100.0 mg/L</span>
         </div>
 
-        <!-- UI-01: Ölçümü Başlat & Progress Bar -->
+        <!-- UI-01: Start Measurement & Progress Bar -->
         <div class="measure-box">
           <button id="btn-start-measure" class="btn-primary-large" onclick="startMeasurement()">
-            Ölçümü Başlat
+            Start Measurement
           </button>
           <div id="progress-wrapper" class="progress-wrapper hidden">
             <div class="progress-meta">
-              <span id="progress-text">Hazırlanıyor...</span>
-              <span id="progress-timer">1.5 sn</span>
+              <span id="progress-text">Preparing assay cycle...</span>
+              <span id="progress-timer">1.5 s</span>
             </div>
             <div class="progress-track">
               <div id="progress-bar" class="progress-fill"></div>
@@ -77,54 +77,71 @@
           </div>
         </div>
 
-        <!-- UI-02: Sayısal Sonuç & Renk Kodlu Durum -->
+        <!-- UI-02: Quantitative Value & Dual-Coded Status -->
         <div class="value-display">
           <span id="crp-value">--.-</span>
           <span class="mg-unit">mg/L</span>
         </div>
 
         <div id="status-banner" class="status-banner neutral">
-          DURUM: ÖLÇÜM BEKLENİYOR
+          STATUS: AWAITING MEASUREMENT
         </div>
 
         <p id="clinical-note" class="clinical-note">
-          Ölçümü başlatmak için yukarıdaki butona basın.
+          Insert cartridge (Lot CRP-OPT-09, 35&times;12&times;1.5–2 mm, 15–20 &mu;L sample port) and press Start Measurement.
         </p>
 
-        <!-- Doktor & Test Ekibi İçin Teknik Metrikler -->
+        <!-- Clinician & Test Team Telemetry / Cassette & Enclosure Metadata -->
         <ul class="metric-list only-doctor-tester">
-          <li><span>Hasta ID:</span><input type="text" id="patient-id" value="HST-2026-042" class="inline-input"></li>
-          <li><span>Ham Optik Okuma (LDR):</span><strong id="raw-lux">-</strong></li>
-          <li><span>Analiz / İletim Süresi:</span><strong>1.5 sn / 0.2 sn</strong></li>
+          <li>
+            <span>Session / Subject ID:</span>
+            <input type="text" id="patient-id" value="HST-2026-042" class="inline-input">
+          </li>
+          <li>
+            <span>Cassette Lot &amp; Cartridge:</span>
+            <strong>CRP-OPT-09 &bull; 35&times;12&times;1.5–2 mm (15–20 &mu;L)</strong>
+          </li>
+          <li>
+            <span>Microfluidic &amp; Optical Specs:</span>
+            <strong>Membrane 0.3–0.4 mm &bull; Ch 0.5–1.5&times;0.5–1 mm &bull; Win 3–5&times;6–8 mm</strong>
+          </li>
+          <li>
+            <span>Raw Optical Reading (LDR):</span>
+            <strong id="raw-lux">-</strong>
+          </li>
+          <li>
+            <span>Housing &amp; Cycle Timing:</span>
+            <strong>165&times;105&times;56 mm &bull; 1.5 s assay / &le;2.0 s UI</strong>
+          </li>
         </ul>
       </div>
 
-      <!-- ORTA: WOKWI ESP32 DONANIM SİMÜLASYONU (Hasta modunda gizlenir) -->
+      <!-- WOKWI ESP32 HARDWARE SIMULATION (Hidden in Patient Mode) -->
       <div class="card wokwi-card only-tester">
         <div class="card-header">
-          <h3>Canlı ESP32 & OLED Donanım Simülasyonu (Wokwi)</h3>
-          <a href="https://wokwi.com/projects/478970934070449153" target="_blank" class="unit">Tam Ekran Aç ↗</a>
+          <h3>Live ESP32 &amp; OLED Hardware Simulation (Wokwi)</h3>
+          <a href="https://wokwi.com/projects/478970934070449153" target="_blank" rel="noopener noreferrer" class="unit">Open Fullscreen &#8599;</a>
         </div>
         <div class="wokwi-frame-wrapper">
           <iframe
             src="https://wokwi.com/projects/478970934070449153?embed=1"
-            title="POC CRP Wokwi Simülasyonu"
+            title="POC CRP Wokwi Simulation"
             loading="lazy">
           </iframe>
         </div>
       </div>
     </section>
 
-    <!-- UI-04: SİMÜLATÖR KONTROL PANELİ (Sadece Test Ekibi Profilinde Açık) -->
+    <!-- UI-04: SIMULATOR CONTROL PANEL (Test Team Persona Only) -->
     <section class="card simulator-card only-tester">
       <div class="card-header">
-        <h3>UI-04 | Yazılım & Test Ekibi Simülatör Kontrol Paneli</h3>
-        <span class="unit">ESP32 map(ldr, 0, 4095, 150, 0)</span>
+        <h3>UI-04 | Software &amp; Test Team Simulator Control Panel</h3>
+        <span class="unit">ESP32 ADC [0..4095] &rarr; [150.0..0.0] mg/L</span>
       </div>
 
       <div class="sim-grid">
         <div class="sim-control">
-          <label>Hedef CRP Değeri (0.0 - 150.0 mg/L):</label>
+          <label for="sim-crp-slider">Target CRP Concentration (0.0 – 150.0 mg/L):</label>
           <div class="slider-row">
             <input type="range" id="sim-crp-slider" min="0" max="150" step="0.1" value="2.4" oninput="syncFromCRP(this.value)">
             <input type="number" id="sim-crp-input" min="0" max="150" step="0.1" value="2.4" oninput="syncFromCRP(this.value)">
@@ -132,33 +149,35 @@
         </div>
 
         <div class="sim-control">
-          <label>Ham LDR Optik Sensör Değeri (0: Bulanık - 4095: Şeffaf):</label>
+          <label for="sim-ldr-slider">Raw LDR Optical Sensor ADC (0: High Turbidity – 4095: Clear):</label>
           <div class="slider-row">
-            <input type="range" id="sim-ldr-slider" min="0" max="4095" step="1" value="4029" oninput="syncFromLDR(this.value)">
-            <input type="number" id="sim-ldr-input" min="0" max="4095" step="1" value="4029" oninput="syncFromLDR(this.value)">
+            <input type="range" id="sim-ldr-slider" min="0" max="4095" step="1" value="4030" oninput="syncFromLDR(this.value)">
+            <input type="number" id="sim-ldr-input" min="0" max="4095" step="1" value="4030" oninput="syncFromLDR(this.value)">
           </div>
         </div>
       </div>
 
       <div class="fault-controls">
-        <span>Cihaz & Hata Senaryoları:</span>
-        <button class="btn btn-normal" onclick="updateCRPData(2.1, 4038)">Hızlı Normal (2.1)</button>
-        <button class="btn btn-warning" onclick="updateCRPData(4.2, 3980)">Hızlı Sınırda (4.2)</button>
-        <button class="btn btn-danger" onclick="updateCRPData(18.7, 3584)">Hızlı Yüksek Risk (18.7)</button>
-        <button class="btn btn-warning" onclick="simulateFault('LOW_BATTERY')">Düşük Pil Simüle Et</button>
-        <button class="btn btn-danger" onclick="simulateFault('SENSOR_ERROR')">Sensör Hatası Simüle Et</button>
-        <button class="btn btn-neutral" onclick="simulateFault('RESET')">Cihazı Sıfırla</button>
+        <span>Tier Presets &amp; Fault Scenarios:</span>
+        <button class="btn btn-normal" onclick="updateCRPData(0.6, 4079)">Low (&lt;1.0: 0.6)</button>
+        <button class="btn btn-normal" onclick="updateCRPData(2.1, 4038)">Intermediate (1.0–3.0: 2.1)</button>
+        <button class="btn btn-warning" onclick="updateCRPData(5.4, 3947)">Elevated (&gt;3.0: 5.4)</button>
+        <button class="btn btn-danger" onclick="updateCRPData(24.0, 3440)">Acute (&gt;10.0: 24.0)</button>
+        <button class="btn btn-danger" onclick="updateCRPData(118.5, 861)">Urgent (&gt;100.0: 118.5)</button>
+        <button class="btn btn-warning" onclick="simulateFault('LOW_BATTERY')">Simulate Low Battery</button>
+        <button class="btn btn-danger" onclick="simulateFault('SENSOR_ERROR')">Simulate Sensor Error</button>
+        <button class="btn btn-neutral" onclick="simulateFault('RESET')">Reset Device</button>
       </div>
 
-      <div id="serial-console" class="serial-console"></div>
+      <div id="serial-console" class="serial-console" aria-live="polite"></div>
     </section>
 
-    <!-- 3. ALT BÖLÜM: UI-03 GEÇMİŞ VERİ GRAFİĞİ & KLİNİK KAYITLAR -->
+    <!-- 3. BOTTOM ANALYTICS: UI-03 TREND CHART & LOG TABLE -->
     <section class="bottom-analytics only-doctor-tester">
       <div class="card chart-card">
         <div class="card-header">
-          <h3>UI-03 | Zamana Bağlı CRP Trend Grafiği</h3>
-          <button class="btn btn-neutral" onclick="resetHistory()">Geçmişi Sıfırla</button>
+          <h3>UI-03 | Longitudinal CRP Trend Chart</h3>
+          <button class="btn btn-neutral" onclick="resetHistory()">Reset History</button>
         </div>
         <div class="chart-container">
           <canvas id="crpChart"></canvas>
@@ -166,15 +185,15 @@
       </div>
 
       <div class="card history-card">
-        <h3>Son Ölçüm Kayıtları</h3>
+        <h3>Recent Measurement Logs</h3>
         <table>
           <thead>
             <tr>
-              <th>Zaman</th>
-              <th>Hasta ID</th>
+              <th>Time</th>
+              <th>Session ID</th>
               <th>CRP (mg/L)</th>
-              <th>Ham LDR</th>
-              <th>Durum</th>
+              <th>Raw LDR</th>
+              <th>Risk Tier</th>
             </tr>
           </thead>
           <tbody id="history-body"></tbody>
